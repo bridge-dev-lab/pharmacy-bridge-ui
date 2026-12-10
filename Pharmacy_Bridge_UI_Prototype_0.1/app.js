@@ -1,0 +1,9 @@
+'use strict';
+const $=id=>document.getElementById(id);
+let role=new URLSearchParams(location.search).get('role')==='patient'?'patient':'staff';
+const samples=[['こんにちは。','Hello.','staff','10:30'],['お薬について質問があります。','I have a question about my medicine.','patient','10:31'],['はい、どうぞ。','Of course. Go ahead.','staff','10:31']];
+function render(){const p=role==='patient';document.documentElement.lang=p?'en':'ja';$('role').textContent=p?'Patient':'スタッフ';$('language').hidden=!p;$('menu').setAttribute('aria-label',p?'Developer menu':'開発用メニュー');$('history').setAttribute('aria-label',p?'Sample conversation':'会話例');$('message').placeholder=p?'Type a message…':'メッセージを入力…';$('message').setAttribute('aria-label',$('message').placeholder);$('send').setAttribute('aria-label',p?'Send':'送信');$('notice').textContent=p?'UI prototype · Sample only · No translation':'UI試作版・会話例のみ・翻訳機能なし';const date=document.createElement('p');date.className='date';date.textContent=p?'Today':'今日';$('history').replaceChildren(date);for(const [ja,en,speaker,time] of samples){const b=document.createElement('div');b.className='bubble '+(speaker===role?'out':'in');b.textContent=p?en:ja;const t=document.createElement('span');t.className='time';t.textContent=time;b.append(t);$('history').append(b);} }
+function closeMenu(){$('panel').hidden=true;$('menu').setAttribute('aria-expanded','false');}
+$('menu').addEventListener('click',()=>{const open=$('panel').hidden;$('panel').hidden=!open;$('menu').setAttribute('aria-expanded',String(open));});
+function choose(next){role=next;const url=new URL(location.href);url.searchParams.set('role',role);try{history.replaceState(null,'',url);}catch{}closeMenu();render();}
+$('staff').addEventListener('click',()=>choose('staff'));$('patient').addEventListener('click',()=>choose('patient'));render();
